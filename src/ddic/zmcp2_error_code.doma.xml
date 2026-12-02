@@ -11,6 +11,9 @@
     <DDTEXT>MCP2 JSON-RPC error code</DDTEXT>
     <DOMMASTER>E</DOMMASTER>
    </DD01V>
+   <DD01L_EXTRA>
+    <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
+   </DD01L_EXTRA>
   </asx:values>
  </asx:abap>
 </abapGit>
