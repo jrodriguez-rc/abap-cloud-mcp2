@@ -1062,19 +1062,18 @@ CLASS zcl_mcp2_dispatch_modern IMPLEMENTATION.
           zcx_mcp2_error=>raise_header_mismatch( |Invalid { header_name } base64 value| ) ##NO_TEXT.
         ENDIF.
 
+        " ABAP Cloud: released CL_WEB_HTTP_UTILITY instead of SCMS_BASE64_DECODE_STR.
+        " The utility does not report malformed input, so a decode that does not
+        " re-encode to the same text is rejected (strict, canonical base64).
         DATA decoded TYPE xstring.
-        CALL FUNCTION 'SCMS_BASE64_DECODE_STR'
-          EXPORTING  input    = encoded
-                     unescape = ``
-          IMPORTING  output   = decoded
-          EXCEPTIONS failed   = 1
-                     OTHERS   = 2.
-        IF sy-subrc <> 0.
+        decoded = cl_web_http_utility=>decode_x_base64( encoded ).
+        IF    decoded IS INITIAL
+           OR cl_web_http_utility=>encode_x_base64( decoded ) <> encoded.
           zcx_mcp2_error=>raise_header_mismatch( |Invalid { header_name } base64 value| ) ##NO_TEXT.
         ENDIF.
 
         TRY.
-            result = cl_abap_codepage=>convert_from( decoded ).
+            result = cl_abap_conv_codepage=>create_in( )->convert( decoded ).
             decoded_from_base64 = abap_true.
           CATCH cx_root.
             zcx_mcp2_error=>raise_header_mismatch( |Invalid { header_name } base64 text| ) ##NO_TEXT.

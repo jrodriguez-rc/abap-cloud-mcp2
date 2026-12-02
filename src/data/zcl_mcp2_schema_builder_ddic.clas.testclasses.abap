@@ -2,12 +2,12 @@
 CLASS ltcl_mock_ddic DEFINITION FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     INTERFACES zif_mcp2_ddic.
-    DATA fields          TYPE ddfields.
+    DATA fields          TYPE zif_mcp2_ddic=>fields.
     " Optional second structure, returned instead of fields when the
     " requested structure_name matches sub_structure - lets tests exercise
     " the STRU (nested object) branch of process_field.
     DATA sub_structure    TYPE string.
-    DATA sub_fields       TYPE ddfields.
+    DATA sub_fields       TYPE zif_mcp2_ddic=>fields.
     DATA domain_values    TYPE string_table.
     DATA raise_not_found  TYPE abap_bool.
 ENDCLASS.
@@ -57,18 +57,19 @@ CLASS ltcl_builder_ddic DEFINITION FINAL FOR TESTING
     METHODS test_required_clnt         FOR TESTING RAISING zcx_mcp2_ddic_error zcx_mcp2_ajson_error.
     METHODS test_override_required_true FOR TESTING RAISING zcx_mcp2_ddic_error zcx_mcp2_ajson_error.
     METHODS test_length_precedence     FOR TESTING RAISING zcx_mcp2_ddic_error zcx_mcp2_ajson_error.
+    METHODS test_default_cloud_reader  FOR TESTING RAISING zcx_mcp2_ddic_error zcx_mcp2_ajson_error.
 
   PRIVATE SECTION.
     DATA mock TYPE REF TO ltcl_mock_ddic.
     METHODS setup.
     METHODS add_field
-      IMPORTING fieldname TYPE fieldname
-                datatype  TYPE datatype_d
-                inttype   TYPE inttype
-                leng      TYPE ddleng    DEFAULT 0
-                outputlen TYPE outputlen DEFAULT 0
-                keyflag   TYPE keyflag   DEFAULT abap_false
-                scrtext_l TYPE scrtext_l DEFAULT ``.
+      IMPORTING fieldname TYPE string
+                datatype  TYPE string
+                inttype   TYPE string
+                leng      TYPE i         DEFAULT 0
+                outputlen TYPE i         DEFAULT 0
+                keyflag   TYPE abap_bool DEFAULT abap_false
+                scrtext_l TYPE string    DEFAULT ``.
 ENDCLASS.
 
 CLASS ltcl_builder_ddic IMPLEMENTATION.
@@ -78,13 +79,13 @@ CLASS ltcl_builder_ddic IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD add_field.
-    APPEND VALUE dfies( fieldname = fieldname
-                        datatype  = datatype
-                        inttype   = inttype
-                        leng      = leng
-                        outputlen = outputlen
-                        keyflag   = keyflag
-                        scrtext_l = scrtext_l ) TO mock->fields.
+    APPEND VALUE zif_mcp2_ddic=>field( fieldname = fieldname
+                                       datatype  = datatype
+                                       inttype   = inttype
+                                       leng      = leng
+                                       outputlen = outputlen
+                                       keyflag   = keyflag
+                                       scrtext_l = scrtext_l ) TO mock->fields.
   ENDMETHOD.
 
   METHOD test_string_field.
@@ -144,7 +145,7 @@ CLASS ltcl_builder_ddic IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD test_include_skip.
-    APPEND VALUE dfies( fieldname = `.INCLUDE` datatype = `STRU` inttype = `u` )
+    APPEND VALUE zif_mcp2_ddic=>field( fieldname = `.INCLUDE` datatype = `STRU` inttype = `u` )
       TO mock->fields.
     add_field( fieldname = `REAL` datatype = `CHAR` inttype = `C` ).
     DATA(b) = NEW zcl_mcp2_schema_builder_ddic( structure_name = `TEST`
@@ -220,10 +221,10 @@ CLASS ltcl_builder_ddic IMPLEMENTATION.
   METHOD test_nested_struct.
     " STRU field resolved via rollname; base_path propagates as a dotted
     " prefix into the nested structure's own fields.
-    APPEND VALUE dfies( fieldname = `ADDR` datatype = `STRU` inttype = `u`
-                        rollname  = `ADDR_STRUCT` ) TO mock->fields.
+    APPEND VALUE zif_mcp2_ddic=>field( fieldname = `ADDR` datatype = `STRU` inttype = `u`
+                                       rollname  = `ADDR_STRUCT` ) TO mock->fields.
     mock->sub_structure = `ADDR_STRUCT`.
-    APPEND VALUE dfies( fieldname = `CITY` datatype = `CHAR` inttype = `C` leng = 20 )
+    APPEND VALUE zif_mcp2_ddic=>field( fieldname = `CITY` datatype = `CHAR` inttype = `C` leng = 20 )
       TO mock->sub_fields.
     DATA(json) = NEW zcl_mcp2_schema_builder_ddic(
       structure_name = `TEST` ddic = mock )->to_json( ).
@@ -237,10 +238,10 @@ CLASS ltcl_builder_ddic IMPLEMENTATION.
   METHOD test_override_last_segment.
     " Override keyed by the bare field name (no dotted prefix) must still
     " match a nested field via get_field_override's last-segment fallback.
-    APPEND VALUE dfies( fieldname = `ADDR` datatype = `STRU` inttype = `u`
-                        rollname  = `ADDR_STRUCT` ) TO mock->fields.
+    APPEND VALUE zif_mcp2_ddic=>field( fieldname = `ADDR` datatype = `STRU` inttype = `u`
+                                       rollname  = `ADDR_STRUCT` ) TO mock->fields.
     mock->sub_structure = `ADDR_STRUCT`.
-    APPEND VALUE dfies( fieldname = `CITY` datatype = `CHAR` inttype = `C` leng = 20 )
+    APPEND VALUE zif_mcp2_ddic=>field( fieldname = `CITY` datatype = `CHAR` inttype = `C` leng = 20 )
       TO mock->sub_fields.
     DATA ovr TYPE zcl_mcp2_schema_builder_ddic=>field_overrides.
     APPEND VALUE #( field_path = `city` description = `City name` ) TO ovr.
@@ -321,8 +322,8 @@ CLASS ltcl_builder_ddic IMPLEMENTATION.
 
   METHOD test_desc_fallback_chain.
     " scrtext_l is empty - must fall through to scrtext_m.
-    APPEND VALUE dfies( fieldname = `NOTE` datatype = `CHAR` inttype = `C`
-                        scrtext_m = `Medium text` ) TO mock->fields.
+    APPEND VALUE zif_mcp2_ddic=>field( fieldname = `NOTE` datatype = `CHAR` inttype = `C`
+                                       scrtext_m = `Medium text` ) TO mock->fields.
     DATA(json) = NEW zcl_mcp2_schema_builder_ddic(
       structure_name = `TEST` ddic = mock )->to_json( ).
     cl_abap_unit_assert=>assert_equals(
@@ -370,6 +371,17 @@ CLASS ltcl_builder_ddic IMPLEMENTATION.
       structure_name = `TEST` ddic = mock )->to_json( ).
     cl_abap_unit_assert=>assert_equals( exp = 5
                                         act = json->get_integer( '/properties/code/maxLength' ) ).
+  ENDMETHOD.
+
+  METHOD test_default_cloud_reader.
+    " Without an injected reader the ABAP Cloud implementation is used.
+    " ZMCP2_SERVERS ships with the SDK; XCO_CP only sees it once the DDIC
+    " objects are in ABAP language version "ABAP for Cloud Development".
+    DATA(json) = NEW zcl_mcp2_schema_builder_ddic( structure_name = `zmcp2_servers` )->to_json( ).
+    cl_abap_unit_assert=>assert_true( json->exists( '/properties/area' ) ).
+    cl_abap_unit_assert=>assert_differs(
+      exp = `Field CLASS`
+      act = json->get_string( '/properties/class/description' ) ).
   ENDMETHOD.
 
 ENDCLASS.

@@ -346,8 +346,11 @@ CLASS zcl_mcp2_tasks IMPLEMENTATION.
     ENDIF.
 
     DATA(fetch) = page_size + 1.
-    DATA(area_arg)   = CONV char40( area ).
-    DATA(server_arg) = CONV char40( server ).
+    " Typed from the table columns (CHAR40 is deprecated in ABAP Cloud).
+    DATA area_arg   TYPE zmcp2_tasks-area.
+    DATA server_arg TYPE zmcp2_tasks-server.
+    area_arg   = area.
+    server_arg = server.
     DATA db_rows TYPE TABLE OF zmcp2_tasks.
 
     SELECT task_id, created_by, area, server, status, protocol_era, status_message,

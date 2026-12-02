@@ -1,6 +1,7 @@
 "! <p class="shorttext synchronized">MCP2 JSON Schema builder from DDIC</p>
 "! Builds a JSON Schema by reading DDIC structure/table metadata.
-"! Uses zif_mcp2_ddic for all DDIC reads so the cloud impl just swaps the impl class.
+"! Uses zif_mcp2_ddic for all DDIC reads; the default reader is the ABAP Cloud
+"! implementation ZCL_MCP2_DDIC_CLOUD.
 CLASS zcl_mcp2_schema_builder_ddic DEFINITION
   PUBLIC FINAL
   CREATE PUBLIC.
@@ -19,7 +20,7 @@ CLASS zcl_mcp2_schema_builder_ddic DEFINITION
     "! <p class="shorttext synchronized">Build a JSON Schema from a DDIC structure</p>
     "! @parameter structure_name       | DDIC structure or table name
     "! @parameter overrides            | Optional per-field overrides
-    "! @parameter ddic                 | DDIC reader; defaults to 7.5x impl
+    "! @parameter ddic                 | DDIC reader; defaults to the ABAP Cloud impl
     "! @raising   zcx_mcp2_ddic_error   | Structure not found or invalid override
     "! @raising   zcx_mcp2_ajson_error  | JSON build failure
     METHODS constructor
@@ -58,7 +59,7 @@ CLASS zcl_mcp2_schema_builder_ddic DEFINITION
     "! @raising   zcx_mcp2_ddic_error   | Sub-structure not found
     "! @raising   zcx_mcp2_ajson_error  | JSON build failure
     METHODS process_field
-      IMPORTING field_info TYPE dfies
+      IMPORTING field_info TYPE zif_mcp2_ddic=>field
                 base_path  TYPE string
       RAISING   zcx_mcp2_ddic_error
                 zcx_mcp2_ajson_error.
@@ -77,7 +78,7 @@ CLASS zcl_mcp2_schema_builder_ddic DEFINITION
     "! @parameter base_path  | Dotted path prefix of the parent
     "! @parameter result     | Property name (override or normalized field name)
     METHODS get_field_name
-      IMPORTING field_info    TYPE dfies
+      IMPORTING field_info    TYPE zif_mcp2_ddic=>field
                 base_path     TYPE string
       RETURNING VALUE(result) TYPE string.
 
@@ -85,7 +86,7 @@ CLASS zcl_mcp2_schema_builder_ddic DEFINITION
     "! @parameter field_info | DDIC field description
     "! @parameter result     | Best available field text
     METHODS get_field_description
-      IMPORTING field_info    TYPE dfies
+      IMPORTING field_info    TYPE zif_mcp2_ddic=>field
       RETURNING VALUE(result) TYPE string.
 
     "! <p class="shorttext synchronized">Whether a field is required</p>
@@ -93,7 +94,7 @@ CLASS zcl_mcp2_schema_builder_ddic DEFINITION
     "! @parameter base_path  | Dotted path prefix of the parent
     "! @parameter result     | abap_true when the field is required
     METHODS is_field_required
-      IMPORTING field_info    TYPE dfies
+      IMPORTING field_info    TYPE zif_mcp2_ddic=>field
                 base_path     TYPE string
       RETURNING VALUE(result) TYPE abap_bool.
 
@@ -117,7 +118,7 @@ CLASS zcl_mcp2_schema_builder_ddic DEFINITION
     "! @parameter field_info | DDIC field description
     "! @parameter result     | Field length, 0 when unknown
     METHODS get_field_length
-      IMPORTING field_info    TYPE dfies
+      IMPORTING field_info    TYPE zif_mcp2_ddic=>field
       RETURNING VALUE(result) TYPE i.
 
 ENDCLASS.
@@ -138,7 +139,7 @@ CLASS zcl_mcp2_schema_builder_ddic IMPLEMENTATION.
     IF ddic IS SUPPLIED AND ddic IS BOUND.
       me->ddic = ddic.
     ELSE.
-      me->ddic = NEW zcl_mcp2_ddic_75( ).
+      me->ddic = NEW zcl_mcp2_ddic_cloud( ).
     ENDIF.
 
     builder = NEW zcl_mcp2_schema_builder( ).
@@ -150,13 +151,9 @@ CLASS zcl_mcp2_schema_builder_ddic IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD process_structure.
-    DATA fields TYPE ddfields.
-    " Explicitly typed instead of CONV #( ): the downport cannot infer the
-    " target type from the interface parameter and emits TYPE undefined.
-    DATA ddic_name TYPE ddobjname.
-    ddic_name = structure_name.
+    DATA fields TYPE zif_mcp2_ddic=>fields.
     TRY.
-        fields = ddic->get_structure_fields( ddic_name ).
+        fields = ddic->get_structure_fields( structure_name ).
       CATCH zcx_mcp2_ddic_error.
         zcx_mcp2_ddic_error=>raise( |Structure not found: { structure_name }| ) ##NO_TEXT.
     ENDTRY.
@@ -322,10 +319,10 @@ CLASS zcl_mcp2_schema_builder_ddic IMPLEMENTATION.
 
   METHOD get_field_description.
     DATA(texts) = VALUE string_table(
-      ( CONV string( field_info-scrtext_l ) )
-      ( CONV string( field_info-scrtext_m ) )
-      ( CONV string( field_info-scrtext_s ) )
-      ( CONV string( field_info-fieldtext ) ) ).
+      ( field_info-scrtext_l )
+      ( field_info-scrtext_m )
+      ( field_info-scrtext_s )
+      ( field_info-fieldtext ) ).
     LOOP AT texts INTO DATA(txt).
       IF txt IS NOT INITIAL.
         result = txt.

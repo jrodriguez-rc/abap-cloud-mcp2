@@ -1,10 +1,12 @@
-"! <p class="shorttext synchronized">MCP2 ICF HTTP handler</p>
+"! <p class="shorttext synchronized">MCP2 HTTP service handler</p>
+"! Handler class of an HTTP service (ABAP Cloud). Expected path below the
+"! service node: /area/server or /mcp/area/server.
 CLASS zcl_mcp2_http_handler DEFINITION
   PUBLIC
   CREATE PUBLIC.
 
   PUBLIC SECTION.
-    INTERFACES if_http_extension.
+    INTERFACES if_http_service_extension.
 
   PRIVATE SECTION.
     TYPES: BEGIN OF http_check,
@@ -16,7 +18,7 @@ CLASS zcl_mcp2_http_handler DEFINITION
 
     "! <p class="shorttext synchronized">Handle one wrapped HTTP request</p>
     "! Method gate, CORS, parse, dispatch and serialize. The transport-neutral
-    "! entry point: nothing below here touches ICF.
+    "! entry point: nothing below here touches the HTTP framework.
     "! @parameter request  | Wrapped HTTP request
     "! @parameter response | Wrapped HTTP response to fill
     METHODS handle
@@ -134,14 +136,14 @@ ENDCLASS.
 
 
 CLASS zcl_mcp2_http_handler IMPLEMENTATION.
-  METHOD if_http_extension~handle_request.
-    DATA request  TYPE REF TO zif_mcp2_http_request.
-    DATA response TYPE REF TO zif_mcp2_http_response.
+  METHOD if_http_service_extension~handle_request.
+    DATA mcp_request  TYPE REF TO zif_mcp2_http_request.
+    DATA mcp_response TYPE REF TO zif_mcp2_http_response.
 
-    request = zcl_mcp2_http_factory=>create_request( server->request ).
-    response = zcl_mcp2_http_factory=>create_response( server->response ).
-    handle( request  = request
-            response = response ).
+    mcp_request  = zcl_mcp2_http_factory=>create_request( request ).
+    mcp_response = zcl_mcp2_http_factory=>create_response( response ).
+    handle( request  = mcp_request
+            response = mcp_response ).
   ENDMETHOD.
 
   METHOD handle.

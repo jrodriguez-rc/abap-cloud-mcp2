@@ -160,14 +160,14 @@ ENDCLASS.
 
 CLASS ltcl_http_factory IMPLEMENTATION.
   METHOD test_create_request_wraps.
-    DATA icf_request TYPE REF TO if_http_request.
-    DATA(result) = zcl_mcp2_http_factory=>create_request( icf_request ).
+    DATA web_request TYPE REF TO if_web_http_request.
+    DATA(result) = zcl_mcp2_http_factory=>create_request( web_request ).
     cl_abap_unit_assert=>assert_bound( result ).
   ENDMETHOD.
 
   METHOD test_create_response_wraps.
-    DATA icf_response TYPE REF TO if_http_response.
-    DATA(result) = zcl_mcp2_http_factory=>create_response( icf_response ).
+    DATA web_response TYPE REF TO if_web_http_response.
+    DATA(result) = zcl_mcp2_http_factory=>create_response( web_response ).
     cl_abap_unit_assert=>assert_bound( result ).
   ENDMETHOD.
 ENDCLASS.

@@ -5,7 +5,7 @@
    <VSEOCLASS>
     <CLSNAME>ZCL_MCP2_HTTP_FACTORY</CLSNAME>
     <LANGU>E</LANGU>
-    <DESCRIPT>MCP2 HTTP wrapper factory (7.5x)</DESCRIPT>
+    <DESCRIPT>MCP2 HTTP wrapper factory (ABAP Cloud)</DESCRIPT>
     <STATE>1</STATE>
     <CLSCCINCL>X</CLSCCINCL>
     <FIXPT>X</FIXPT>
@@ -16,12 +16,12 @@
     <SEOCOMPOTX>
      <CMPNAME>CREATE_REQUEST</CMPNAME>
      <LANGU>E</LANGU>
-     <DESCRIPT>Wrap an ICF request</DESCRIPT>
+     <DESCRIPT>Wrap an HTTP service request</DESCRIPT>
     </SEOCOMPOTX>
     <SEOCOMPOTX>
      <CMPNAME>CREATE_RESPONSE</CMPNAME>
      <LANGU>E</LANGU>
-     <DESCRIPT>Wrap an ICF response</DESCRIPT>
+     <DESCRIPT>Wrap an HTTP service response</DESCRIPT>
     </SEOCOMPOTX>
    </DESCRIPTIONS>
   </asx:values>

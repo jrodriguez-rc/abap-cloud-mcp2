@@ -12,6 +12,63 @@
     <UNICODE>X</UNICODE>
     <WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>
    </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>BUILD_FIELD_PATH</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Compose a dotted field path</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>CONSTRUCTOR</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Build a JSON Schema from a DDIC structure</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_FIELD_DESCRIPTION</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Resolve the description text for a field</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_FIELD_LENGTH</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Resolve the length of a field</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_FIELD_NAME</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Resolve the JSON property name for a field</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>GET_FIELD_OVERRIDE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Look up a field override by path</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>IS_FIELD_REQUIRED</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Whether a field is required</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>MAP_ABAP_TYPE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Map an ABAP type to a JSON type</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>PROCESS_FIELD</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Map one DDIC field into the schema</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>PROCESS_STRUCTURE</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Map a DDIC structure into the schema</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>TO_JSON</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Return the built JSON Schema</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
   </asx:values>
  </asx:abap>
 </abapGit>

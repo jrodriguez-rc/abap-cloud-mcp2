@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_CLAS" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <VSEOCLASS>
+    <CLSNAME>ZCL_MCP2_DDIC_CLOUD</CLSNAME>
+    <LANGU>E</LANGU>
+    <DESCRIPT>MCP2 DDIC metadata - ABAP Cloud impl</DESCRIPT>
+    <STATE>1</STATE>
+    <CLSCCINCL>X</CLSCCINCL>
+    <FIXPT>X</FIXPT>
+    <UNICODE>X</UNICODE>
+    <WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>
+   </VSEOCLASS>
+   <DESCRIPTIONS>
+    <SEOCOMPOTX>
+     <CMPNAME>DESCRIBE_COMPONENT</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Describe one flattened component</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>MAP_TYPE_KIND</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>DDIC built-in type for an ABAP type kind</DESCRIPT>
+    </SEOCOMPOTX>
+    <SEOCOMPOTX>
+     <CMPNAME>READ_DATA_ELEMENT</CMPNAME>
+     <LANGU>E</LANGU>
+     <DESCRIPT>Enrich a field from its data element</DESCRIPT>
+    </SEOCOMPOTX>
+   </DESCRIPTIONS>
+  </asx:values>
+ </asx:abap>
+</abapGit>

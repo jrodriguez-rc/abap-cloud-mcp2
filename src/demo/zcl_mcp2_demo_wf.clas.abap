@@ -135,50 +135,21 @@ CLASS zcl_mcp2_demo_wf IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD schedule_report.
-    DATA job_name TYPE btcjob.
-    DATA job_count TYPE btcjobcnt.
-    job_name = |MCP2_DEMO_{ task_id(8) }|.
-
-    CALL FUNCTION 'JOB_OPEN'
-      EXPORTING jobname          = job_name
-      IMPORTING jobcount         = job_count
-      EXCEPTIONS cant_create_job = 1
-                 invalid_job_data = 2
-                 jobname_missing = 3
-                 OTHERS           = 4.
-    IF sy-subrc <> 0.
-      zcl_mcp2_tasks=>fail( task_id = task_id
-                            message = `Could not create demo background job` ) ##NO_TEXT.
-      zcx_mcp2_error=>raise_internal( `Could not create demo background job` ) ##NO_TEXT.
-    ENDIF.
-
-    SUBMIT zmcp2_demo_task
-      WITH p_task = task_id
-      VIA JOB job_name NUMBER job_count
-      AND RETURN. "#EC CI_SUBMIT
-    IF sy-subrc <> 0.
-      zcl_mcp2_tasks=>fail( task_id = task_id
-                            message = `Could not add demo report to background job` ) ##NO_TEXT.
-      zcx_mcp2_error=>raise_internal( `Could not add demo report to background job` ) ##NO_TEXT.
-    ENDIF.
-
-    CALL FUNCTION 'JOB_CLOSE'
-      EXPORTING jobcount             = job_count
-                jobname              = job_name
-                strtimmed            = abap_true
-      EXCEPTIONS cant_start_immediate = 1
-                 invalid_startdate    = 2
-                 jobname_missing      = 3
-                 job_close_failed     = 4
-                 job_nosteps          = 5
-                 job_notex            = 6
-                 lock_failed          = 7
-                 OTHERS               = 8.
-    IF sy-subrc <> 0.
-      zcl_mcp2_tasks=>fail( task_id = task_id
-                            message = `Could not start demo background job` ) ##NO_TEXT.
-      zcx_mcp2_error=>raise_internal( `Could not start demo background job` ) ##NO_TEXT.
-    ENDIF.
+    " ABAP Cloud: background processing framework (bgPF) instead of
+    " JOB_OPEN / SUBMIT VIA JOB / JOB_CLOSE. The operation only starts after
+    " COMMIT WORK, which also persists the task row written by start_task( ),
+    " so the worker can never run before its task exists.
+    TRY.
+        DATA(process) = cl_bgmc_process_factory=>get_default( )->create( ).
+        process->set_name( |MCP2 demo report { task_id(8) }| ) ##NO_TEXT.
+        process->set_operation_tx_uncontrolled( NEW zcl_mcp2_demo_task_op( task_id ) ).
+        process->save_for_execution( ).
+        COMMIT WORK.
+      CATCH cx_bgmc INTO DATA(bgmc_error).
+        zcl_mcp2_tasks=>fail( task_id = task_id
+                              message = `Could not start demo background process` ) ##NO_TEXT.
+        zcx_mcp2_error=>raise_internal( |Could not start demo background process: { bgmc_error->get_text( ) }| ) ##NO_TEXT.
+    ENDTRY.
   ENDMETHOD.
 
   METHOD handle_approval.
